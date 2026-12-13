@@ -1,7 +1,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
-from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support.ui import WebDriverWait
 
 from data import PRODUCTS
 from pages.checkout_pages import CompletePage, InformationPage, OverviewPage
@@ -85,6 +85,16 @@ def test_order_totals(shop, names):
     assert overview.amount(overview.TOTAL) == subtotal + tax
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Site bug: the total is not rounded and shows $57.980000000000004",
+)
+def test_item_total_is_rounded(shop):
+    overview = go_to_overview(shop, "Sauce Labs Fleece Jacket", "Sauce Labs Onesie")
+    assert overview.text_of(overview.SUBTOTAL) == "Item total: $57.98"
+
+
 def test_payment_and_shipping(shop):
     overview = go_to_overview(shop, "Sauce Labs Onesie")
     assert overview.text_of(overview.PAYMENT) == "SauceCard #31337"
@@ -104,17 +114,12 @@ def test_download_order_pdf(shop, downloads):
     def finished_pdfs():
         return [f for f in downloads.glob("*.pdf") if f.stat().st_size]
 
-    # The first click also downloads the site's PDF library. On a slow connection
-    # that can fail without any message, so click again as a user would.
-    for _ in range(3):
-        complete.click(complete.PDF)
-        try:
-            complete.wait.until(lambda _: finished_pdfs())
-            break
-        except TimeoutException:
-            continue
-    else:
-        pytest.fail("no PDF after 3 clicks (is the connection very slow?)")
+    complete.click(complete.PDF)
+    # The first click also downloads the site's PDF library, which has taken over
+    # 30 seconds on a slow connection. The wait ends as soon as the PDF arrives.
+    WebDriverWait(shop.driver, 120).until(
+        lambda _: finished_pdfs(), "the PDF was never downloaded"
+    )
 
     pdf = finished_pdfs()[0]
     assert pdf.name.startswith("swag-labs-order-")

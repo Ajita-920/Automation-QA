@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-BASE_URL = "https://www.saucedemo.com"
+from settings import BASE_URL
 
 
 def data_test(name):
@@ -97,6 +97,12 @@ class ShopPage(BasePage):
         self.click(self.MENU_OPEN)
         # The menu slides in: wait until it has stopped at the left edge.
         self.wait.until(lambda _: self.find(self.MENU).rect["x"] == 0)
+
+    def open_catalog(self, link):
+        """Choose a Dynamic Catalog page. The menu must already be open."""
+        if self.find(self.MENU_CATALOG).get_attribute("aria-expanded") == "false":
+            self.click(self.MENU_CATALOG)
+        self.click(link)
 
     def close_menu(self):
         self.click(self.MENU_CLOSE)

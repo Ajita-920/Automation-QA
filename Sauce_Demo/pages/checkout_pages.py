@@ -34,12 +34,17 @@ class OverviewPage(ShopPage):
     SUBTOTAL = data_test("subtotal-label")
     TAX = data_test("tax-label")
     TOTAL = data_test("total-label")
+    SUMMARY = data_test("checkout-summary-container")
     FINISH = data_test("finish")
     READY = FINISH
     CANCEL = data_test("cancel")
 
     def amount(self, locator):
         return money(self.text_of(locator))
+
+    def save_screenshot(self, path):
+        """Save a picture of the order summary only, not the whole page."""
+        return self.find(self.SUMMARY).screenshot(str(path))
 
 
 class CompletePage(ShopPage):

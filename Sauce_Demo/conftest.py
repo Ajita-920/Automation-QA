@@ -10,6 +10,7 @@ from selenium.common.exceptions import WebDriverException
 
 from pages.login_page import LoginPage
 from pages.shop_pages import InventoryPage
+from settings import USERNAME
 
 SNAP_FIREFOX = "/snap/firefox/current/usr/lib/firefox/firefox"
 SNAP_GECKODRIVER = "/snap/bin/geckodriver"
@@ -98,8 +99,8 @@ def login_as(login_page):
 
 @pytest.fixture
 def shop(login_as):
-    """The products page, logged in as standard_user with an empty cart."""
-    return login_as("standard_user")
+    """The products page, logged in as the normal user with an empty cart."""
+    return login_as(USERNAME)
 
 
 @pytest.fixture

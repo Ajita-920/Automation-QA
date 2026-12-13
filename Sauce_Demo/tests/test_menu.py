@@ -76,8 +76,7 @@ def test_footer_link(shop, name, address):
 )
 def test_catalog_menu_link(shop, page_class, title):
     shop.open_menu()
-    shop.click(shop.MENU_CATALOG)
-    shop.click(page_class.MENU_LINK)
+    shop.open_catalog(page_class.MENU_LINK)
     assert page_class(shop.driver).wait_until_open().title == title
 
 

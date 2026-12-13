@@ -1,4 +1,5 @@
 from pages.base_page import BasePage, data_test
+from settings import PASSWORD as DEFAULT_PASSWORD
 
 
 class LoginPage(BasePage):
@@ -17,7 +18,7 @@ class LoginPage(BasePage):
         self.driver.execute_script("localStorage.clear(); sessionStorage.clear();")
         return self.open()
 
-    def login(self, username, password="secret_sauce"):
+    def login(self, username, password=DEFAULT_PASSWORD):
         self.type_text(self.USERNAME, username)
         self.type_text(self.PASSWORD, password)
         self.click(self.LOGIN)
