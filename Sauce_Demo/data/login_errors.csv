@@ -1,0 +1,8 @@
+case,username,password,error
+empty form,,,Epic sadface: Username is required
+no username,,secret_sauce,Epic sadface: Username is required
+no password,standard_user,,Epic sadface: Password is required
+wrong password,standard_user,wrong,Epic sadface: Username and password do not match any user in this service
+password is case sensitive,standard_user,SECRET_SAUCE,Epic sadface: Username and password do not match any user in this service
+unknown user,invalid_user,secret_sauce,Epic sadface: Username and password do not match any user in this service
+locked out user,locked_out_user,secret_sauce,"Epic sadface: Sorry, this user has been locked out."
