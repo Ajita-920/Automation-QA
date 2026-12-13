@@ -3,6 +3,7 @@ import os
 import pytest
 import pytest_html
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 
 from pages.form_page import FormPage
 
@@ -39,7 +40,7 @@ def start_firefox(headed):
 
 @pytest.fixture(scope="session")
 def driver(request):
-    """One browser for the whole run; each test reloads the form."""
+    """One browser for the whole run; each test opens its page again."""
     start = {"chrome": start_chrome, "firefox": start_firefox}
     browser = start[request.config.getoption("--browser")](
         request.config.getoption("--headed")
@@ -59,7 +60,10 @@ def pytest_runtest_makereport(item, call):
     """Attach a screenshot to the HTML report when a test fails."""
     outcome = yield
     report = outcome.get_result()
-    form_page = item.funcargs.get("form")
-    if report.when == "call" and report.failed and form_page:
-        image = form_page.driver.get_screenshot_as_base64()
+    browser = item.funcargs.get("driver")
+    if report.when == "call" and report.failed and browser:
+        try:
+            image = browser.get_screenshot_as_base64()
+        except WebDriverException:  # e.g. an alert is open or the browser crashed
+            return
         report.extras = getattr(report, "extras", []) + [pytest_html.extras.png(image)]
