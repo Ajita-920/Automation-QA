@@ -104,8 +104,6 @@ class FileUploadPage(BasePage):
     RESET = (By.CSS_SELECTOR, ".btn-reset")
 
     def choose_file(self, path):
-        # Send the path straight to the hidden input: Selenium cannot use the
-        # operating system's file window that the Choose button opens.
         self.wait.until(EC.presence_of_element_located(self.FILE_INPUT)).send_keys(
             str(path)
         )
@@ -129,7 +127,7 @@ class ModalPage(BasePage):
 
     def open_modal(self):
         self.click(self.OPEN)
-        # Bootstrap ignores clicks on Close until the fade-in has finished.
+      
         self.wait.until(
             lambda d: d.execute_script(
                 "const m = $('#exampleModal').data('bs.modal');"
